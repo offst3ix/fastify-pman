@@ -21,3 +21,23 @@ jobs:
       - run: npm ci
       - run: npm run lint
       - run: npm test
+
+  frameworks:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        apps:
+          - fastify express express4 express-commonjs koa hapi
+          - hono hono4 nestjs nestjs11 elysia adonis adonis6
+          - next next15 nuxt nitro
+          - sveltekit sveltekit2 astro astro5
+          - react-router react-router7 remix
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run test:e2e -- ${{ matrix.apps }}

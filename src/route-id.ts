@@ -41,7 +41,8 @@ export function postmanPathSegmentsToOpenApiPath(segments: string[]): string {
   const normalized = segments.map((s) => {
     const m = s.match(/^:(.+)$/);
     if (m) return `{${m[1]}}`;
-    return s;
+    // The converter writes parameters inside a segment as variables: `{{from}}-{{to}}`
+    return s.replace(/\{\{([^{}]+)\}\}/g, '{$1}');
   });
   return `/${normalized.join('/')}`;
 }

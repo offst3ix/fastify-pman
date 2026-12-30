@@ -1,5 +1,5 @@
 import { readFile } from 'node:fs/promises';
-import type { FastifyBaseLogger } from 'fastify';
+import type { PmanLogger } from './pman-logger.js';
 
 const PKG_NAME = '@st3ix/pman';
 
@@ -57,7 +57,7 @@ async function fetchLatestVersion(fetchImpl: typeof fetch): Promise<string | nul
 }
 
 export function scheduleUpdateCheck(args: {
-  log: FastifyBaseLogger;
+  log: PmanLogger;
   fetchImpl: typeof fetch;
   enabled: boolean;
 }): void {

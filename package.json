@@ -1,14 +1,82 @@
 {
   "name": "@st3ix/pman",
-  "version": "1.0.4",
-  "description": "Sync Fastify route schemas to Postman via OpenAPI and the Postman API.",
+  "version": "1.1.0",
+  "description": "Keeps a Postman collection in step with your routes. For Next.js, Express, Hono, NestJS, Fastify, Koa, Elysia, Nuxt, SvelteKit, React Router, Astro, hapi and AdonisJS.",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "default": "./dist/index.js"
+    },
+    "./fastify": {
+      "types": "./dist/fastify.d.ts",
+      "default": "./dist/fastify.js"
+    },
+    "./express": {
+      "types": "./dist/express.d.ts",
+      "default": "./dist/express.js"
+    },
+    "./hono": {
+      "types": "./dist/hono.d.ts",
+      "default": "./dist/hono.js"
+    },
+    "./nestjs": {
+      "types": "./dist/nestjs.d.ts",
+      "default": "./dist/nestjs.js"
+    },
+    "./koa": {
+      "types": "./dist/koa.d.ts",
+      "default": "./dist/koa.js"
+    },
+    "./elysia": {
+      "types": "./dist/elysia.d.ts",
+      "default": "./dist/elysia.js"
+    },
+    "./hapi": {
+      "types": "./dist/hapi.d.ts",
+      "default": "./dist/hapi.js"
+    },
+    "./adonis": {
+      "types": "./dist/adonis.d.ts",
+      "default": "./dist/adonis.js"
+    },
+    "./config": {
+      "types": "./dist/config.d.ts",
+      "default": "./dist/config.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "typesVersions": {
+    "*": {
+      "fastify": [
+        "./dist/fastify.d.ts"
+      ],
+      "express": [
+        "./dist/express.d.ts"
+      ],
+      "hono": [
+        "./dist/hono.d.ts"
+      ],
+      "nestjs": [
+        "./dist/nestjs.d.ts"
+      ],
+      "koa": [
+        "./dist/koa.d.ts"
+      ],
+      "elysia": [
+        "./dist/elysia.d.ts"
+      ],
+      "hapi": [
+        "./dist/hapi.d.ts"
+      ],
+      "adonis": [
+        "./dist/adonis.d.ts"
+      ],
+      "config": [
+        "./dist/config.d.ts"
+      ]
     }
   },
   "bin": {
@@ -23,15 +91,31 @@
     "prepack": "npm run build",
     "lint": "eslint .",
     "test": "npm run build && node --test",
-    "dev:example": "npm run build && node --env-file=.env examples/playground.mjs"
+    "dev:example": "npm run build && node --env-file=.env examples/playground.mjs",
+    "test:e2e": "npm run build && node e2e/run.mjs"
   },
   "keywords": [
-    "fastify",
-    "fastify-plugin",
     "postman",
     "openapi",
     "sync",
-    "openapi-to-postman"
+    "openapi-to-postman",
+    "postman-collection",
+    "nextjs",
+    "express",
+    "hono",
+    "nestjs",
+    "fastify",
+    "fastify-plugin",
+    "koa",
+    "elysia",
+    "nuxt",
+    "nitro",
+    "sveltekit",
+    "react-router",
+    "remix",
+    "astro",
+    "hapi",
+    "adonisjs"
   ],
   "homepage": "https://github.com/offst3ix/fastify-pman#readme",
   "bugs": {
@@ -50,23 +134,105 @@
     "node": ">=20"
   },
   "peerDependencies": {
+    "@adonisjs/core": ">=6.0.0",
     "@fastify/swagger": "^9.0.0",
-    "fastify": "^5.0.0"
+    "@hapi/hapi": ">=21.0.0",
+    "@koa/router": ">=13.0.0",
+    "@nestjs/swagger": ">=8.0.0",
+    "@react-router/dev": ">=7.0.0",
+    "@remix-run/dev": ">=2.0.0",
+    "@sveltejs/kit": ">=2.0.0",
+    "astro": ">=5.0.0",
+    "elysia": ">=1.2.0",
+    "express": ">=4.0.0",
+    "fastify": "^5.0.0",
+    "hono": ">=4.0.0",
+    "next": ">=14.0.0",
+    "nitropack": ">=2.0.0",
+    "nuxt": ">=3.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@adonisjs/core": {
+      "optional": true
+    },
+    "@fastify/swagger": {
+      "optional": true
+    },
+    "@hapi/hapi": {
+      "optional": true
+    },
+    "@koa/router": {
+      "optional": true
+    },
+    "@nestjs/swagger": {
+      "optional": true
+    },
+    "@react-router/dev": {
+      "optional": true
+    },
+    "@remix-run/dev": {
+      "optional": true
+    },
+    "@sveltejs/kit": {
+      "optional": true
+    },
+    "astro": {
+      "optional": true
+    },
+    "elysia": {
+      "optional": true
+    },
+    "express": {
+      "optional": true
+    },
+    "fastify": {
+      "optional": true
+    },
+    "hono": {
+      "optional": true
+    },
+    "next": {
+      "optional": true
+    },
+    "nitropack": {
+      "optional": true
+    },
+    "nuxt": {
+      "optional": true
+    }
   },
   "dependencies": {
     "fastify-plugin": "^5.0.0",
     "openapi-to-postmanv2": "^6.0.0"
   },
   "devDependencies": {
-    "@fastify/swagger": "^9.7.0",
-    "@types/node": "^22.0.0",
+    "@adonisjs/core": "^7.7.2",
     "@eslint/js": "^9.0.0",
+    "@fastify/swagger": "^9.7.0",
+    "@hapi/hapi": "^21.4.15",
+    "@hono/zod-openapi": "^1.7.3",
+    "@koa/router": "^16.0.0",
+    "@nestjs/common": "^12.8.0",
+    "@nestjs/core": "^12.8.0",
+    "@nestjs/platform-express": "^12.8.0",
+    "@nestjs/swagger": "^12.2.0",
+    "@types/node": "^22.0.0",
+    "elysia": "^1.4.34",
     "eslint": "^9.0.0",
     "eslint-plugin-n": "^17.0.0",
+    "express": "^5.3.0",
+    "express4": "npm:express@^4.22.3",
     "fastify": "^5.0.0",
+    "hono": "^5.0.6",
+    "joi": "^18.3.2",
+    "koa": "^3.3.1",
     "pino-pretty": "^13.0.0",
-    "typescript-eslint": "^8.0.0",
+    "reflect-metadata": "^0.2.2",
+    "router-2.2": "npm:router@^2.2.0",
+    "rxjs": "^7.8.2",
     "typescript": "^5.7.0",
-    "undici": "^7.0.0"
+    "typescript-eslint": "^8.0.0",
+    "undici": "^7.0.0",
+    "zod": "^4.6.7"
   }
 }

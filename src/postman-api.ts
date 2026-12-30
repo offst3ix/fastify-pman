@@ -2,6 +2,9 @@ import type { ResolvedPmanOptions } from './options.js';
 
 type Json = Record<string, unknown>;
 
+/** A Postman API that never answers must not keep a sync open forever. */
+const REQUEST_TIMEOUT_MS = 30_000;
+
 export type PostmanCollectionEnvelope = {
   collection: Json;
 };
@@ -40,6 +43,7 @@ export async function getCollection(
   const res = await resolved.fetchImpl(url, {
     method: 'GET',
     headers: headers(resolved.postmanApiKey!),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   return readJson(res);
 }
@@ -54,6 +58,7 @@ export async function putCollection(
   const res = await resolved.fetchImpl(url, {
     method: 'PUT',
     headers: headers(resolved.postmanApiKey!),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     body,
   });
   return readJson(res);
@@ -69,6 +74,7 @@ export async function findCollectionUidByName(
   const res = await resolved.fetchImpl(url, {
     method: 'GET',
     headers: headers(resolved.postmanApiKey!),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
   });
   const data = await readJson(res);
   const list = data.collections;
@@ -96,6 +102,7 @@ export async function createCollection(
   const res = await resolved.fetchImpl(url, {
     method: 'POST',
     headers: headers(resolved.postmanApiKey!),
+    signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
     body: JSON.stringify({ collection }),
   });
   const data = await readJson(res);

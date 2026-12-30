@@ -1,10 +1,29 @@
-import type { FastifyBaseLogger } from 'fastify';
+import type { PmanLogger } from './pman-logger.js';
 
 export type FolderStrategy = 'path' | 'tags' | 'hybrid';
 
 export type PathFolderNesting = 'flat' | 'nested';
 
-export type FastifyPmanOptions = {
+/** Details for one route. The values of `query`, `params`, `headers` and `body` are examples. */
+export type RouteDocs = {
+  /** Title of the request in Postman. */
+  name?: string;
+  /** First paragraph of the request's description. */
+  description?: string;
+  tags?: string[];
+  query?: Record<string, unknown>;
+  params?: Record<string, unknown>;
+  headers?: Record<string, unknown>;
+  /** Example JSON body, sent as it is. */
+  body?: unknown;
+  /** JSON Schema of the body, or a schema that implements Standard JSON Schema (e.g. Zod 4.2+). */
+  bodySchema?: unknown;
+};
+
+/** Keys look like `POST /users/:id`. `false` leaves the route out. */
+export type RoutesOption = Record<string, RouteDocs | false>;
+
+export type PmanOptions = {
   workspaceId?: string;
   /** Optional Postman workspace URL. If set, the workspace id is extracted automatically. */
   workspaceLink?: string;
@@ -35,7 +54,16 @@ export type FastifyPmanOptions = {
   /** If true (default), checks npm for a newer @st3ix/pman version on startup (logs a hint). */
   updateCheck?: boolean;
   fetchImpl?: typeof fetch;
+  /** Adds names, descriptions, parameters and bodies to routes. */
+  routes?: RoutesOption;
+  /** An OpenAPI 3 document you already have: the object, a function returning it, a URL or a JSON file. */
+  openapi?: Record<string, unknown> | string | (() => unknown);
+  /** Where log lines go. Fastify uses its own logger, everything else the console. */
+  logger?: PmanLogger;
 };
+
+/** The name used up to 1.0. */
+export type FastifyPmanOptions = PmanOptions;
 
 export type ResolvedPmanOptions = {
   workspaceId: string | undefined;
@@ -98,7 +126,7 @@ function wspacelink(link: string | undefined): string | undefined {
   return id;
 }
 
-export function resolvePmanOptions(opts: FastifyPmanOptions): ResolvedPmanOptions {
+export function resolvePmanOptions(opts: PmanOptions, label = 'Fastify'): ResolvedPmanOptions {
   const auth =
     opts.auth && typeof opts.auth === 'object'
       ? {
@@ -117,7 +145,7 @@ export function resolvePmanOptions(opts: FastifyPmanOptions): ResolvedPmanOption
 
   return {
     workspaceId: firstNonEmpty(opts.workspaceId, extractedWorkspaceId, process.env.POSTMAN_WORKSPACE_ID),
-    collectionName: opts.collectionName?.trim() || 'Fastify (pman)',
+    collectionName: opts.collectionName?.trim() || `${label} (pman)`,
     statePath: opts.statePath ?? `${process.cwd()}/.postman-sync.json`,
     dryRun: opts.dryRun ?? false,
     postmanApiKey: firstNonEmpty(opts.postmanApiKey, process.env.POSTMAN_API_KEY),
@@ -136,5 +164,5 @@ export function resolvePmanOptions(opts: FastifyPmanOptions): ResolvedPmanOption
 
 export type PmanRuntime = {
   resolved: ResolvedPmanOptions;
-  log: FastifyBaseLogger;
+  log: PmanLogger;
 };

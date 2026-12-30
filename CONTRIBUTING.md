@@ -2,7 +2,7 @@
 
 ## Scope
 
-This repository is a Fastify plugin that syncs route schemas to Postman through OpenAPI.
+This repository syncs the routes of JavaScript and TypeScript servers to Postman through OpenAPI. Each framework has an adapter that returns routes and schemas (`src/adapter.ts`). Folders, auth, merge and the state file are shared.
 
 ## Ground rules
 
@@ -25,6 +25,7 @@ npm test
 
 - Unit tests should cover merge behavior and id/route mapping.
 - Integration tests must mock the Postman API (no real HTTP in CI).
+- `npm run test:e2e` installs the packed package into an empty project per framework and requests every route it found. Add your framework to `e2e/apps.mjs`. Run single ones with `npm run test:e2e -- next express`.
 
 ## Code style
 

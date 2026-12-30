@@ -1,9 +1,8 @@
-import type { FastifyInstance } from 'fastify';
+import type { RouteExamples } from './build-openapi.js';
 import { ensureCollectionBaseUrl, pickOpenApiServerUrl } from './collection-variables.js';
-import { openApiToPostmanCollection } from './convert.js';
 import { attachFolders } from './folders.js';
 import { listOpenApiOperations } from './openapi-routes.js';
-import { getOpenApiObject } from './openapi.js';
+import { applyExamples, ensureSegmentVariables } from './examples.js';
 import type { PmanRuntime, ResolvedPmanOptions } from './options.js';
 import { isMissingCollectionError } from './postman-errors.js';
 import { createCollection, findCollectionUidByName, getCollection, putCollection } from './postman-api.js';
@@ -28,10 +27,12 @@ async function loadCollectionJson(
   return coll as Record<string, unknown>;
 }
 
-export async function runPostmanSync(fastify: FastifyInstance, rt: PmanRuntime): Promise<void> {
-  const { resolved, log } = rt;
+export type SyncSource = { openApi: Record<string, unknown>; examples?: RouteExamples };
 
-  const openApi = getOpenApiObject(fastify);
+export async function runPostmanSync(source: SyncSource, rt: PmanRuntime): Promise<void> {
+  const { resolved, log } = rt;
+  const { openApi } = source;
+
   const operations = listOpenApiOperations(openApi);
   const foldered = attachFolders(
     operations,
@@ -39,8 +40,15 @@ export async function runPostmanSync(fastify: FastifyInstance, rt: PmanRuntime):
     resolved.folderPathStripPrefix,
     resolved.pathFolderNesting,
   );
-  const generated = await openApiToPostmanCollection(openApi);
 
+  if (!foldered.length) {
+    log.warn('pman: skipped (no routes found, the collection was not changed)');
+    return;
+  }
+  if (!resolved.postmanApiKey && resolved.dryRun) {
+    log.info({ routes: foldered.length }, 'pman: dry run without an API key, only the routes were read');
+    return;
+  }
   if (!resolved.postmanApiKey) {
     log.warn('pman: skipped (set postmanApiKey or POSTMAN_API_KEY)');
     return;
@@ -49,6 +57,11 @@ export async function runPostmanSync(fastify: FastifyInstance, rt: PmanRuntime):
     log.warn('pman: skipped (set workspaceId or POSTMAN_WORKSPACE_ID)');
     return;
   }
+
+  // Loaded here because the converter is large and a skipped sync does not need it.
+  const { openApiToPostmanCollection } = await import('./convert.js');
+  const generated = await openApiToPostmanCollection(openApi);
+  if (source.examples?.size) applyExamples(generated, source.examples);
 
   const state = await readSyncState(resolved.statePath);
   let collectionUid = state?.collectionUid;
@@ -119,6 +132,8 @@ export async function runPostmanSync(fastify: FastifyInstance, rt: PmanRuntime):
     managedFoldersFromState: state?.managedFolders,
     managedRoutesFromState: state?.managedRoutes,
   });
+
+  ensureSegmentVariables(merged, foldered);
 
   const info = merged.info;
   if (info && typeof info === 'object') {
