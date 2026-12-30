@@ -5,6 +5,7 @@ export type PostmanSyncState = {
   collectionUid: string;
   collectionName?: string;
   managedFolders?: string[];
+  managedRoutes?: string[];
 };
 
 export async function readSyncState(path: string): Promise<PostmanSyncState | null> {
@@ -16,10 +17,12 @@ export async function readSyncState(path: string): Promise<PostmanSyncState | nu
     if (typeof uid !== 'string' || uid.length === 0) return null;
     const name = (parsed as { collectionName?: unknown }).collectionName;
     const folders = (parsed as { managedFolders?: unknown }).managedFolders;
+    const routes = (parsed as { managedRoutes?: unknown }).managedRoutes;
     return {
       collectionUid: uid,
       collectionName: typeof name === 'string' && name.trim().length ? name.trim() : undefined,
       managedFolders: Array.isArray(folders) ? folders.map((x) => String(x)) : undefined,
+      managedRoutes: Array.isArray(routes) ? routes.map((x) => String(x)) : undefined,
     };
   } catch (e) {
     const err = e as NodeJS.ErrnoException;

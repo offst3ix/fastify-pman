@@ -7,10 +7,10 @@ import { getOpenApiObject } from './openapi.js';
 import type { PmanRuntime, ResolvedPmanOptions } from './options.js';
 import { isMissingCollectionError } from './postman-errors.js';
 import { createCollection, findCollectionUidByName, getCollection, putCollection } from './postman-api.js';
-import { managedFolderNames, mergeOpenApiIntoPostmanCollection, shellCollection } from './merge-collection.js';
+import { managedFolderNames, managedRouteKeys, mergeOpenApiIntoPostmanCollection, shellCollection } from './merge-collection.js';
 import { clearSyncState, readSyncState, writeSyncState } from './state-file.js';
 import {
-  applyAuthHeaderToRequest,
+  applyAuthToGeneratedItems,
   authPatchFromConfig,
   ensureCollectionVariable,
   inferGlobalAuthPatch,
@@ -117,6 +117,7 @@ export async function runPostmanSync(fastify: FastifyInstance, rt: PmanRuntime):
     generated,
     routes: foldered,
     managedFoldersFromState: state?.managedFolders,
+    managedRoutesFromState: state?.managedRoutes,
   });
 
   const info = merged.info;
@@ -134,17 +135,8 @@ export async function runPostmanSync(fastify: FastifyInstance, rt: PmanRuntime):
       ? authPatchFromConfig(resolved.auth)
       : inferGlobalAuthPatch(openApi);
     if (authPatch) {
-      ensureCollectionVariable(merged, authPatch.variableKey, '');
-      const items = Array.isArray(merged.item) ? (merged.item as unknown[]) : [];
-      for (const f of items) {
-        if (!f || typeof f !== 'object') continue;
-        const folder = f as Record<string, unknown>;
-        const folderItems = Array.isArray(folder.item) ? (folder.item as unknown[]) : [];
-        for (const raw of folderItems) {
-          if (!raw || typeof raw !== 'object') continue;
-          applyAuthHeaderToRequest(raw as Record<string, unknown>, authPatch);
-        }
-      }
+      ensureCollectionVariable(merged, authPatch.variableKey);
+      applyAuthToGeneratedItems(merged.item, authPatch);
     }
   }
 
@@ -159,6 +151,7 @@ export async function runPostmanSync(fastify: FastifyInstance, rt: PmanRuntime):
       collectionUid: uid,
       collectionName: resolved.collectionName,
       managedFolders: managedFolderNames(foldered),
+      managedRoutes: managedRouteKeys(foldered),
     });
     log.info({ collectionUid: uid, routes: foldered.length }, 'pman: created Postman collection');
     return;
@@ -169,6 +162,7 @@ export async function runPostmanSync(fastify: FastifyInstance, rt: PmanRuntime):
     collectionUid,
     collectionName: resolved.collectionName,
     managedFolders: managedFolderNames(foldered),
+    managedRoutes: managedRouteKeys(foldered),
   });
   log.info({ collectionUid, routes: foldered.length }, 'pman: updated Postman collection');
 }

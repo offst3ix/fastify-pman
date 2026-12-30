@@ -58,25 +58,20 @@ export function applyAuthHeaderToRequest(item: Record<string, unknown>, patch: A
   }
 }
 
-export function ensureCollectionVariable(
-  collection: Record<string, unknown>,
-  key: string,
-  value: string,
-): void {
-  const prev = Array.isArray(collection.variable) ? [...(collection.variable as unknown[])] : [];
-  const out: Array<Record<string, unknown>> = [];
-  let found = false;
-  for (const raw of prev) {
-    if (!isRecord(raw)) continue;
-    const v = raw as Record<string, unknown>;
-    if (v.key === key) {
-      found = true;
-      out.push({ ...v, key, value, type: typeof v.type === 'string' ? v.type : 'string' });
-    } else {
-      out.push(v);
-    }
+/** Adds the auth header to every request pman generated, at any folder depth. Requests made by the user are left alone. */
+export function applyAuthToGeneratedItems(items: unknown, patch: AuthPatch): void {
+  if (!Array.isArray(items)) return;
+  for (const item of items) {
+    if (!isRecord(item)) continue;
+    if (Array.isArray(item.item)) applyAuthToGeneratedItems(item.item, patch);
+    else if (isRecord(item._pman) && typeof item._pman.routeId === 'string') applyAuthHeaderToRequest(item, patch);
   }
-  if (!found) out.unshift({ key, value, type: 'string' });
-  collection.variable = out;
+}
+
+/** Creates an empty collection variable. An existing one keeps its value, e.g. a token entered in Postman. */
+export function ensureCollectionVariable(collection: Record<string, unknown>, key: string): void {
+  const prev = Array.isArray(collection.variable) ? (collection.variable as unknown[]) : [];
+  if (prev.some((v) => isRecord(v) && v.key === key)) return;
+  collection.variable = [{ key, value: '', type: 'string' }, ...prev];
 }
 

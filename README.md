@@ -106,7 +106,7 @@ Postman stores primary documentation on the **request** (`item.request.descripti
 |------------------|------------|
 | `path` (default) | Folders follow the route URL (after optional `folderPathStripPrefix`). |
 | `tags` | One folder per first OpenAPI tag (or `Untagged`). |
-| `hybrid` | Tag when present; otherwise same as `path` for that operation. |
+| `hybrid` | Tag when present; otherwise same as `path` for that operation. Use it with `pathFolderNesting: 'flat'`: with `nested`, the path wins over the tag for routes with more than one segment. |
 
 **Path nesting** applies when `folderStrategy` is `path` or `hybrid` and **`pathFolderNesting`** is set:
 
@@ -146,7 +146,7 @@ Secrets are never written to the sync state file.
 | `reuseExistingCollectionByName` | Reuse workspace collection with same name when no state file (default `true`) |
 | `collectionName` | Collection title (default `Fastify (pman)`) |
 | `statePath` | Path to JSON state file (default `.postman-sync.json` in `cwd`) |
-| `dryRun` | If `true`, no Postman HTTP calls are made |
+| `dryRun` | If `true`, nothing is written to Postman (an existing collection may still be read) |
 | `folderStrategy` | `path` (default), `tags`, or `hybrid` — how routes are grouped into Postman folders |
 | `folderPathStripPrefix` | Strip this URL prefix (normalized like OpenAPI) before path segments are used for folders (`path` / `hybrid`) |
 | `pathFolderNesting` | `nested` (default) or `flat` — see [Folder layout in Postman](#folder-layout-in-postman) |
@@ -163,6 +163,8 @@ If **`.postman-sync.json`** points to a collection that was **deleted in Postman
 - Requests managed by this plugin are tagged with `_pman.routeId`. On each sync, spec-driven fields are refreshed from OpenAPI while **`event`** (tests, prerequest) is copied from the previous collection item when present.
 - **`response`** saved examples are kept only if that request already had a non-empty `response` array in Postman; otherwise OpenAPI-generated example responses are not written (avoids clutter from the converter defaults).
 - The sync state file stores **`managedFolders`**: one **path key** per managed route group (e.g. `Auth>User>Admin`) so the correct **nested** folder tree can be replaced on the next run even if many folders share a short name in different areas of the tree.
+- **Your own requests and folders** are kept, also inside generated folders. So are copies of a generated request, as long as they have a different title and the route exists. The state file stores **`managedRoutes`** to tell requests of deleted routes apart from yours.
+- The **auth header** is added to generated requests at every folder depth, never to requests you made. The auth variable (e.g. `token`) is created empty once and keeps the value you enter.
 - In addition, each merge **computes removal aliases** from the current route list (full path key, first URL segment, first tag) so **legacy** collection shapes from earlier pman versions (for example a single top-level `Users` tag folder) are still removed after you switch to path-based nested folders or upgrade the plugin.
 
 ### Tech stack
