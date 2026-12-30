@@ -125,8 +125,9 @@ async function check(name, tarball, port) {
     const end = Date.now() + 90_000;
     for (;;) {
       try {
-        await fetch(origin, { signal: AbortSignal.timeout(30_000) });
-        if (postman.store.collection) break;
+        const { status } = await fetch(origin, { signal: AbortSignal.timeout(30_000) });
+        // Nuxt answers 503 until it has finished loading.
+        if (status !== 503 && postman.store.collection) break;
       } catch {
         // not listening yet
       }
