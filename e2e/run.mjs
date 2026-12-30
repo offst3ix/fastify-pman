@@ -179,6 +179,10 @@ await Promise.all(
       const result = await check(job.name, tarball, job.port);
       if (!result.ok) failed += 1;
       console.log(result.ok ? `ok    ${result.name} (${result.routes} routes)` : `FAIL  ${result.name}\n${result.error}`);
+      if (!result.ok && process.env.GITHUB_ACTIONS) {
+        // Shown on the run page, also to people who cannot read the log.
+        console.log(`::error title=${result.name}::${result.error.replace(/%/g, '%25').replace(/\r?\n/g, '%0A')}`);
+      }
     }
   }),
 );
