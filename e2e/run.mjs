@@ -26,7 +26,8 @@ function npm(args, cwd) {
 }
 
 async function run(command, args, options, onLine = () => {}) {
-  const child = spawn(command, args, { ...options, stdio: ['ignore', 'pipe', 'pipe'] });
+  // Its own process group, so that stop() also reaches the processes a dev server starts.
+  const child = spawn(command, args, { ...options, stdio: ['ignore', 'pipe', 'pipe'], detached: process.platform !== 'win32' });
   let output = '';
   for (const stream of [child.stdout, child.stderr]) {
     stream.on('data', (chunk) => {
@@ -38,13 +39,12 @@ async function run(command, args, options, onLine = () => {}) {
 }
 
 function stop(child) {
-  if (process.platform === 'win32') {
-    try {
-      execFileSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' });
-    } catch {
-      // already gone
-    }
-  } else child.kill('SIGKILL');
+  try {
+    if (process.platform === 'win32') execFileSync('taskkill', ['/pid', String(child.pid), '/t', '/f'], { stdio: 'ignore' });
+    else process.kill(-child.pid, 'SIGKILL');
+  } catch {
+    // already gone
+  }
 }
 
 async function listen(handler) {
