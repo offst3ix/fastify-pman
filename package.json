@@ -33,13 +33,13 @@
     "sync",
     "openapi-to-postman"
   ],
-  "homepage": "https://github.com/Statsly-org/fastify-pman#readme",
+  "homepage": "https://github.com/offst3ix/fastify-pman#readme",
   "bugs": {
-    "url": "https://github.com/Statsly-org/fastify-pman/issues"
+    "url": "https://github.com/offst3ix/fastify-pman/issues"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Statsly-org/fastify-pman.git"
+    "url": "git+https://github.com/offst3ix/fastify-pman.git"
   },
   "author": "St3ix (https://st3ix.net/)",
   "publishConfig": {
